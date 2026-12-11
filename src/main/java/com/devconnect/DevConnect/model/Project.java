@@ -1,19 +1,58 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "projects")
 public class Project {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long projectId;
+
+    @Column(nullable = false)
     private String projectTitle;
+
+    @Column(nullable = false, length = 2000)
     private String description;
-    private List<String> skills;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "project_skills", joinColumns = @JoinColumn(name = "project_id"))
+    private List<String> skills = new ArrayList<>();
+
+    @Column(name = "owner_id", nullable = false)
     private Long ownerId;
+
     private String githubUrl;
-    private List<Long> members;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "project_members", joinColumns = @JoinColumn(name = "project_id"))
+    private List<Long> members = new ArrayList<>();
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Project() {
+    }
 
     public Long getProjectId() {
         return projectId;
@@ -44,7 +83,14 @@ public class Project {
     }
 
     public void setSkills(List<String> skills) {
-        this.skills = skills;
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        } else {
+            this.skills.clear();
+        }
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
     }
 
     public Long getOwnerId() {
@@ -68,14 +114,17 @@ public class Project {
     }
 
     public void setMembers(List<Long> members) {
-        this.members = members;
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        } else {
+            this.members.clear();
+        }
+        if (members != null) {
+            this.members.addAll(members);
+        }
     }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

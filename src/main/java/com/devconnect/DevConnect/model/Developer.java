@@ -13,8 +13,7 @@ public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "developer_id",
-            insertable = false)
+    @Column(name = "developer_id")
     private Long developerId;
 
 //    @EmbeddedId
@@ -35,7 +34,8 @@ public class Developer {
     private String phoneNumber;
 
     @Column(name = "bio",
-            nullable = false)
+            nullable = false,
+            length = 1000)
     private String bio;
 
     @ElementCollection(fetch =  FetchType.LAZY)
@@ -120,9 +120,41 @@ public class Developer {
     public List<String> getSkills() {
         return skills;
     }
-//    public void setSkills(List<String> skills) {
-//        this.skills = skills;
-//    }
+
+    public void setSkills(List<String> skills) {
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        } else {
+            this.skills.clear();
+        }
+        if (skills != null) {
+            this.skills.addAll(skills);
+        }
+    }
+
+    public String getLinkedInURL() {
+        return linkedInURL;
+    }
+
+    public void setLinkedInURL(String linkedInURL) {
+        this.linkedInURL = linkedInURL;
+    }
+
+    public String getGitHubURL() {
+        return gitHubURL;
+    }
+
+    public void setGitHubURL(String gitHubURL) {
+        this.gitHubURL = gitHubURL;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 
     public void addSkills(List<String> skills) {
         if(this.skills == null) {
